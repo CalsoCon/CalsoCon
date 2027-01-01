@@ -19,3 +19,10 @@ export async function enqueueRegistrationCreated(input: {
   }
   await registrationQueue.add('registration.created', input);
 }
+
+export async function closeJobs() {
+  if (registrationQueue) {
+    await registrationQueue.close();
+  }
+  connection?.disconnect();
+}

@@ -8,6 +8,36 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: calso
+          POSTGRES_PASSWORD: ${{ github.run_id }}
+          POSTGRES_DB: calso
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U calso"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      mysql:
+        image: mysql:8
+        env:
+          MYSQL_ROOT_PASSWORD: ${{ github.run_id }}
+          MYSQL_DATABASE: calso_reporting
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -p${{ github.run_id }}"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,6 +47,10 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+        env:
+          DATABASE_URL: postgresql://calso:${{ github.run_id }}@127.0.0.1:5432/calso
+          MYSQL_URL: mysql://root:${{ github.run_id }}@127.0.0.1:3306/calso_reporting
+          REDIS_URL: redis://127.0.0.1:6379
       - run: npm run build
       - uses: actions/setup-go@v5
         with:

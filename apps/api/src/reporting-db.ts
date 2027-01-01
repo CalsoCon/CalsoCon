@@ -55,3 +55,9 @@ export async function getReportingSummary() {
     registrations,
   };
 }
+
+export async function closeReportingDatabase() {
+  if (reportingPool) {
+    await reportingPool.end();
+  }
+}

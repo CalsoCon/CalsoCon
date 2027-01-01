@@ -47,6 +47,8 @@ npm test
 npm run build
 ```
 
+CI also runs the full registration flow against PostgreSQL, MySQL, and Redis service containers.
+
 Run the API, worker, and web apps separately:
 
 ```bash

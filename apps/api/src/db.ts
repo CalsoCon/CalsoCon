@@ -83,3 +83,7 @@ export async function migrate() {
     );
   `);
 }
+
+export async function closeDatabase() {
+  await pool.end();
+}
