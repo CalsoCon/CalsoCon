@@ -21,5 +21,50 @@ export async function migrate() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
       UNIQUE (convention_id, email)
     );
+    CREATE TABLE IF NOT EXISTS vendors (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      convention_id UUID NOT NULL REFERENCES conventions(id) ON DELETE CASCADE,
+      business_name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE TABLE IF NOT EXISTS volunteers (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      convention_id UUID NOT NULL REFERENCES conventions(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      shift TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE TABLE IF NOT EXISTS badge_designs (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      convention_id UUID NOT NULL REFERENCES conventions(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      layout TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE TABLE IF NOT EXISTS check_ins (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      registration_id UUID NOT NULL REFERENCES registrations(id) ON DELETE CASCADE,
+      checked_in_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE TABLE IF NOT EXISTS orders (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      convention_id UUID NOT NULL REFERENCES conventions(id) ON DELETE CASCADE,
+      registration_id UUID NOT NULL REFERENCES registrations(id) ON DELETE CASCADE,
+      amount NUMERIC(12, 2) NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE TABLE IF NOT EXISTS audit_logs (
+      id BIGSERIAL PRIMARY KEY,
+      action TEXT NOT NULL,
+      entity_type TEXT NOT NULL,
+      entity_id TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
   `);
 }

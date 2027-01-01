@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import { ResourceSection } from '../components/resource-section';
 
 type Convention = {
   id: string;
@@ -187,6 +188,48 @@ export default function Home() {
           ))}
         </ul>
       </section>
+      <ResourceSection
+        title="Vendors"
+        endpoint="/vendors"
+        fields={[
+          { name: 'convention_id', label: 'Convention ID' },
+          { name: 'business_name', label: 'Business name' },
+          { name: 'email', label: 'Email', type: 'email' },
+        ]}
+      />
+      <ResourceSection
+        title="Volunteers"
+        endpoint="/volunteers"
+        fields={[
+          { name: 'convention_id', label: 'Convention ID' },
+          { name: 'name', label: 'Name' },
+          { name: 'email', label: 'Email', type: 'email' },
+          { name: 'shift', label: 'Shift' },
+        ]}
+      />
+      <ResourceSection
+        title="Badge designs"
+        endpoint="/badge_designs"
+        fields={[
+          { name: 'convention_id', label: 'Convention ID' },
+          { name: 'name', label: 'Design name' },
+          { name: 'layout', label: 'Layout' },
+        ]}
+      />
+      <ResourceSection
+        title="Check-ins"
+        endpoint="/check_ins"
+        fields={[{ name: 'registration_id', label: 'Registration ID' }]}
+      />
+      <ResourceSection
+        title="Orders"
+        endpoint="/orders"
+        fields={[
+          { name: 'convention_id', label: 'Convention ID' },
+          { name: 'registration_id', label: 'Registration ID' },
+          { name: 'amount', label: 'Amount', type: 'number' },
+        ]}
+      />
     </main>
   );
 }
