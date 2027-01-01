@@ -1,0 +1,58 @@
+@property --calso-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+:root {
+  font-family: Inter, system-ui, sans-serif;
+  color: #e2e8f0;
+  background: #0f172a;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+.hero {
+  padding: 64px 32px;
+  border-radius: 24px;
+  background: linear-gradient(var(--calso-angle), #1d4ed8, #9333ea);
+  animation: calso-angle 6s linear infinite;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: 56px;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.features article {
+  padding: 24px;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  background: #111827;
+}
+
+@keyframes calso-angle {
+  to {
+    --calso-angle: 360deg;
+  }
+}
