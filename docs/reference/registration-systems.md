@@ -62,4 +62,4 @@ Limitations:
 
 ## Implementation boundary
 
-Blood, Rattle, Haskell, Houdini CSS, Go, Rust, and WASM remain optional or experimental tracks. They should not become production dependencies without a specific requirement and verification.
+Go check-in and Rust/WASM badge engines are separate services. Blood, Rattle, Haskell, and Houdini CSS remain experimental tracks and should not become production dependencies without a specific requirement and verification.

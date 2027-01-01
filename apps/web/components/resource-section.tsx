@@ -14,9 +14,10 @@ type ResourceSectionProps = {
   title: string;
   endpoint: string;
   fields: Field[];
+  token: string;
 };
 
-export function ResourceSection({ title, endpoint, fields }: ResourceSectionProps) {
+export function ResourceSection({ title, endpoint, fields, token }: ResourceSectionProps) {
   const [items, setItems] = useState<Item[]>([]);
   const [values, setValues] = useState<Record<string, string>>({});
   const [message, setMessage] = useState('');
@@ -44,7 +45,10 @@ export function ResourceSection({ title, endpoint, fields }: ResourceSectionProp
     try {
       const response = await fetch(`${apiUrl}${endpoint}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify(values),
       });
       const data: unknown = await response.json();

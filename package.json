@@ -4,7 +4,8 @@
   "private": true,
   "workspaces": [
     "apps/api",
-    "apps/web"
+    "apps/web",
+    "apps/worker"
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",

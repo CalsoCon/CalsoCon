@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import { AuthPanel } from '../components/auth-panel';
 import { ResourceSection } from '../components/resource-section';
 
 type Convention = {
@@ -18,11 +19,12 @@ type Registration = {
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:3001';
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(path: string, init?: RequestInit, token?: string): Promise<T> {
   const response = await fetch(`${apiUrl}${path}`, {
     ...init,
     headers: {
       'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...init?.headers,
     },
   });
@@ -46,6 +48,7 @@ export default function Home() {
   const [attendeeName, setAttendeeName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
+  const [token, setToken] = useState('');
 
   async function load() {
     try {
@@ -62,6 +65,10 @@ export default function Home() {
 
   useEffect(() => {
     void load();
+    const storedToken = localStorage.getItem('calso-con-token');
+    if (storedToken) {
+      setToken(storedToken);
+    }
   }, []);
 
   async function createConvention(event: FormEvent<HTMLFormElement>) {
@@ -71,7 +78,7 @@ export default function Home() {
       await request<Convention>('/conventions', {
         method: 'POST',
         body: JSON.stringify({ name: conventionName, slug }),
-      });
+      }, token);
       setConventionName('');
       setSlug('');
       await load();
@@ -88,7 +95,7 @@ export default function Home() {
       await request<Registration>('/registrations', {
         method: 'POST',
         body: JSON.stringify({ conventionId, attendeeName, email }),
-      });
+      }, token);
       setAttendeeName('');
       setEmail('');
       await load();
@@ -104,6 +111,8 @@ export default function Home() {
         <h1 className="text-3xl font-bold">CalsoCon</h1>
         <p className="mt-2 text-gray-600">Multi-convention registration and management</p>
       </header>
+
+      <AuthPanel token={token} onTokenChange={setToken} />
 
       {message && <p className="rounded bg-gray-100 p-3">{message}</p>}
 
@@ -191,6 +200,7 @@ export default function Home() {
       <ResourceSection
         title="Vendors"
         endpoint="/vendors"
+        token={token}
         fields={[
           { name: 'convention_id', label: 'Convention ID' },
           { name: 'business_name', label: 'Business name' },
@@ -200,6 +210,7 @@ export default function Home() {
       <ResourceSection
         title="Volunteers"
         endpoint="/volunteers"
+        token={token}
         fields={[
           { name: 'convention_id', label: 'Convention ID' },
           { name: 'name', label: 'Name' },
@@ -210,6 +221,7 @@ export default function Home() {
       <ResourceSection
         title="Badge designs"
         endpoint="/badge_designs"
+        token={token}
         fields={[
           { name: 'convention_id', label: 'Convention ID' },
           { name: 'name', label: 'Design name' },
@@ -219,11 +231,13 @@ export default function Home() {
       <ResourceSection
         title="Check-ins"
         endpoint="/check_ins"
+        token={token}
         fields={[{ name: 'registration_id', label: 'Registration ID' }]}
       />
       <ResourceSection
         title="Orders"
         endpoint="/orders"
+        token={token}
         fields={[
           { name: 'convention_id', label: 'Convention ID' },
           { name: 'registration_id', label: 'Registration ID' },

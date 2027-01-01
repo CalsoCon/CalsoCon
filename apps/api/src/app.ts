@@ -1,5 +1,8 @@
 import Fastify from 'fastify';
+import { registerAuthRoutes, requireUser } from './auth.js';
 import { migrate, pool } from './db.js';
+import { enqueueRegistrationCreated } from './jobs.js';
+import { paymentProvider } from './payments.js';
 import { getReportingSummary, migrateReporting, recordRegistration } from './reporting-db.js';
 import { parseConventionInput, parseRegistrationInput } from './validation.js';
 
@@ -39,7 +42,7 @@ const resources: Record<string, ResourceConfig> = {
     table: 'orders',
     fields: ['convention_id', 'registration_id', 'amount', 'status'],
     required: ['convention_id', 'registration_id', 'amount'],
-    select: 'id, convention_id, registration_id, amount, status, created_at',
+    select: 'id, convention_id, registration_id, amount, status, payment_id, created_at',
   },
 };
 
@@ -47,6 +50,7 @@ export async function buildApp() {
   const app = Fastify({ logger: true });
   await migrate();
   await migrateReporting();
+  registerAuthRoutes(app);
 
   app.get('/health', async () => ({ status: 'ok' }));
 
@@ -58,6 +62,9 @@ export async function buildApp() {
   });
 
   app.post('/conventions', async (request, reply) => {
+    if (!(await requireUser(request, reply))) {
+      return;
+    }
     const input = parseConventionInput(request.body);
     if (!input) {
       return reply.code(400).send({ message: 'Name and a valid slug are required' });
@@ -94,6 +101,9 @@ export async function buildApp() {
   });
 
   app.post('/registrations', async (request, reply) => {
+    if (!(await requireUser(request, reply))) {
+      return;
+    }
     const input = parseRegistrationInput(request.body);
     if (!input) {
       return reply.code(400).send({ message: 'Valid convention, attendee name, and email are required' });
@@ -109,6 +119,14 @@ export async function buildApp() {
           conventionId: input.conventionId,
           attendeeName: input.attendeeName,
           email: input.email,
+        });
+      } catch (error) {
+        app.log.error(error);
+      }
+      try {
+        await enqueueRegistrationCreated({
+          registrationId: result.rows[0].id,
+          conventionId: input.conventionId,
         });
       } catch (error) {
         app.log.error(error);
@@ -136,6 +154,30 @@ export async function buildApp() {
     return result.rows;
   });
 
+  app.post('/orders/:id/pay', async (request, reply) => {
+    if (!(await requireUser(request, reply))) {
+      return;
+    }
+
+    const { id } = request.params as { id: string };
+    const result = await pool.query('SELECT id, amount, status FROM orders WHERE id = $1', [id]);
+    const order = result.rows[0];
+    if (!order) {
+      return reply.code(404).send({ message: 'Order not found' });
+    }
+
+    const payment = await paymentProvider.createPayment({
+      orderId: id,
+      amount: String(order.amount),
+      currency: 'USD',
+    });
+    await pool.query(
+      'UPDATE orders SET status = $1, payment_id = $2 WHERE id = $3',
+      ['paid', payment.id, id],
+    );
+    return reply.send({ orderId: id, status: 'paid', payment });
+  });
+
   for (const [resource, config] of Object.entries(resources)) {
     app.get(`/${resource}`, async (request) => {
       const { conventionId } = request.query as { conventionId?: string };
@@ -154,6 +196,9 @@ export async function buildApp() {
     });
 
     app.post(`/${resource}`, async (request, reply) => {
+      if (!(await requireUser(request, reply))) {
+        return;
+      }
       if (typeof request.body !== 'object' || request.body === null) {
         return reply.code(400).send({ message: 'Invalid body' });
       }

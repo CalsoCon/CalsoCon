@@ -18,3 +18,12 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+      - run: go build ./...
+        working-directory: engines/checkin
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --manifest-path engines/badge/Cargo.toml
+      - run: rustup target add wasm32-unknown-unknown
+      - run: cargo build --release --target wasm32-unknown-unknown --manifest-path engines/badge/Cargo.toml
