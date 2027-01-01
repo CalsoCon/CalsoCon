@@ -3,6 +3,8 @@ An extensible, multi-convention registration and management platform for attende
 
 ## Current stack
 - Next.js, React, TypeScript, and Tailwind CSS for the web app
+- Astro and Houdini CSS for the marketing site
+- Vue and Vite for the admin app
 - Node.js and Fastify for the API
 - PostgreSQL for transactional data
 - MySQL for reporting events
@@ -25,6 +27,8 @@ An extensible, multi-convention registration and management platform for attende
 - `apps/api`: Fastify API, PostgreSQL schema, MySQL reporting, and queues
 - `apps/web`: Next.js registration and operations interface
 - `apps/worker`: BullMQ registration worker
+- `apps/marketing`: Astro marketing site
+- `apps/vue-admin`: Vue admin app
 - `engines/checkin`: Go check-in service
 - `engines/badge`: Rust and WebAssembly badge layout engine
 - `infra`: local Docker Compose services
@@ -38,7 +42,7 @@ Set `POSTGRES_PASSWORD` and `MYSQL_ROOT_PASSWORD`, then start the local database
 docker compose -f infra/docker-compose.yml up -d
 ```
 
-Set `DATABASE_URL`, `MYSQL_URL`, `REDIS_URL`, and `NEXT_PUBLIC_API_URL` to your local service connection strings and origins, then install and verify:
+Set `DATABASE_URL`, `MYSQL_URL`, `REDIS_URL`, `NEXT_PUBLIC_API_URL`, and `VITE_API_URL` to your local service connection strings and origins, then install and verify:
 
 ```bash
 npm ci
@@ -55,6 +59,8 @@ Run the API, worker, and web apps separately:
 npm run dev --workspace @calso-con/api
 npm run dev --workspace @calso-con/worker
 npm run dev --workspace @calso-con/web
+npm run dev --workspace @calso-con/marketing
+npm run dev --workspace @calso-con/vue-admin
 ```
 
 The payment provider is currently a mock provider for local development. Connect a real payment provider before production.

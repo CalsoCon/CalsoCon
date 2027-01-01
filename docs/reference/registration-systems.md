@@ -62,4 +62,4 @@ Limitations:
 
 ## Implementation boundary
 
-Go check-in and Rust/WASM badge engines are separate services. Blood, Rattle, Haskell, and Houdini CSS remain experimental tracks and should not become production dependencies without a specific requirement and verification.
+Go check-in and Rust/WASM badge engines are separate services. Houdini CSS is used in the marketing hero. Blood, Rattle, and Haskell remain experimental tracks and should not become production dependencies without a specific requirement and verification.

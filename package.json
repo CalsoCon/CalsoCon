@@ -5,7 +5,9 @@
   "workspaces": [
     "apps/api",
     "apps/web",
-    "apps/worker"
+    "apps/worker",
+    "apps/marketing",
+    "apps/vue-admin"
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",
